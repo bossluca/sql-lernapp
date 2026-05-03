@@ -428,12 +428,63 @@
 
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
-  @media (max-width: 800px) {
-    .sidebar { width: 56px; min-width: 56px; }
-    .sidebar-logo, .nav-section-label, .nav-item span, .progress-bar-wrap { display: none; }
-    .nav-item { justify-content: center; padding: 10px; }
+  /* BOTTOM NAV (mobile only) */
+  .bottom-nav {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border2);
+    z-index: 100;
+    padding: 0 4px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .bottom-nav-inner {
+    display: flex;
+    justify-content: space-around;
+    align-items: stretch;
+  }
+  .bn-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 2px 6px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 9px;
+    font-weight: 500;
+    gap: 3px;
+    transition: color 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .bn-item.active { color: var(--accent); }
+  .bn-icon { font-size: 18px; line-height: 1; }
+
+  @media (max-width: 700px) {
+    .app { flex-direction: column; height: auto; min-height: 100vh; overflow: visible; }
+    .sidebar { display: none; }
+    .bottom-nav { display: block; }
+    .main {
+      padding: 1rem 0.875rem;
+      padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+      overflow-y: visible;
+    }
     .nf-grid, .grid-2, .anomaly-grid { grid-template-columns: 1fr; }
-    .main { padding: 1rem; }
+    .pipeline { gap: 3px; }
+    .pipe-step { font-size: 10px; padding: 4px 8px; }
+    .agg-grid { grid-template-columns: repeat(2, 1fr); }
+    .page-header h1 { font-size: 18px; }
+    .code-block { font-size: 11.5px; padding: 0.75rem; }
+    .card { padding: 1rem; }
+    .task-text { font-size: 12px; }
+    .quiz-q p { font-size: 13px; }
+    .quiz-opt { font-size: 13px; padding: 12px 14px; }
+    .table-wrap { font-size: 11px; }
   }
 </style>
 </head>
@@ -810,6 +861,33 @@
   </main>
 </div>
 
+<!-- MOBILE BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="bn-item active" onclick="show('home')" id="bn-home">
+      <span class="bn-icon">⌂</span><span>Start</span>
+    </button>
+    <button class="bn-item" onclick="show('nf')" id="bn-nf">
+      <span class="bn-icon">◈</span><span>1/2/3 NF</span>
+    </button>
+    <button class="bn-item" onclick="show('groupby')" id="bn-groupby">
+      <span class="bn-icon">▤</span><span>GROUP BY</span>
+    </button>
+    <button class="bn-item" onclick="show('subquery')" id="bn-subquery">
+      <span class="bn-icon">⊂</span><span>Subquery</span>
+    </button>
+    <button class="bn-item" onclick="show('relmodel')" id="bn-relmodel">
+      <span class="bn-icon">⬡</span><span>Relationen</span>
+    </button>
+    <button class="bn-item" onclick="show('klausur')" id="bn-klausur">
+      <span class="bn-icon">✎</span><span>Aufgaben</span>
+    </button>
+    <button class="bn-item" onclick="show('quiz')" id="bn-quiz">
+      <span class="bn-icon">◉</span><span>Quiz</span>
+    </button>
+  </div>
+</nav>
+
 <script>
 // Navigation
 function show(id) {
@@ -819,6 +897,11 @@ function show(id) {
   const map = { home:0, nf:1, groupby:2, subquery:3, relmodel:4, klausur:5, quiz:6 };
   const navItems = document.querySelectorAll('.nav-item');
   if (map[id] !== undefined) navItems[map[id]].classList.add('active');
+  // update bottom nav
+  document.querySelectorAll('.bn-item').forEach(b => b.classList.remove('active'));
+  const bn = document.getElementById('bn-' + id);
+  if (bn) bn.classList.add('active');
+  window.scrollTo(0, 0);
 }
 
 // TASKS
